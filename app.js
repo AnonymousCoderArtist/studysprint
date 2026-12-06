@@ -570,7 +570,6 @@ function showView(name) {
   document.querySelectorAll(".nav-btn").forEach(function (b) {
     b.classList.toggle("active", b.getAttribute("data-view") === name);
   });
-  if (name === "add" && !state.editId) resetForm();
   window.scrollTo(0, 0);
 }
 
