@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudySprint - Smart Study Planner</title>
+<meta name="description" content="Log study sessions, spot weak subjects and reach your weekly study goal.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-logo">📚</span>
+      <div>
+        <h1>StudySprint</h1>
+        <p class="tagline">Smart Study Planner</p>
+      </div>
+    </div>
+    <div class="streak-pill" id="streakPill" title="Study streak">🔥 <span id="streakCount">0</span></div>
+  </div>
+  <nav class="topnav">
+    <button class="nav-btn active" data-view="dashboard">🏠<span>Home</span></button>
+    <button class="nav-btn" data-view="add">➕<span>Add</span></button>
+    <button class="nav-btn" data-view="history">📋<span>History</span></button>
+    <button class="nav-btn" data-view="timer">⏱️<span>Timer</span></button>
+  </nav>
+</header>
+
+<main>
+
+  <section id="view-dashboard" class="view active">
+    <div id="alerts"></div>
+
+    <div class="cards">
+      <div class="card stat-card">
+        <p class="stat-label">This week</p>
+        <p class="stat-big"><span id="weekHours">0</span><small> / <span id="goalHoursLabel">10</span> h</small></p>
+        <div class="progress"><div class="progress-fill" id="goalProgress"></div></div>
+        <p class="stat-sub" id="goalSubText">0% of weekly target</p>
+      </div>
+
+      <div class="card stat-card">
+        <p class="stat-label">Weakest subject</p>
+        <p class="stat-big" id="weakestSubject">-</p>
+        <p class="stat-sub" id="weakestSubText">log a session to see</p>
+      </div>
+
+      <div class="card stat-card">
+        <p class="stat-label">Today</p>
+        <p class="stat-big" id="todayMinutes">0<small> min</small></p>
+        <p class="stat-sub" id="todaySubText">nothing logged yet</p>
+      </div>
+
+      <div class="card stat-card" id="examCard">
+        <p class="stat-label">Exam countdown</p>
+        <p class="stat-big" id="examDays">-</p>
+        <p class="stat-sub" id="examSubText">set an exam below</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Time per subject <small>(last 7 days)</small></h2>
+      </div>
+      <div id="subjectChart" class="chart"></div>
+      <p class="empty-note" id="chartEmpty">No sessions in the last 7 days. Add one from the Add tab.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>💡 Smart coach</h2></div>
+      <ul id="coachTips" class="tips"></ul>
+    </div>
+
+    <div class="card settings-card">
+      <div class="card-head"><h2>My goals</h2></div>
+      <div class="settings-row">
+        <label>Weekly target (hours)</label>
+        <div class="inline-field">
+          <input type="number" id="goalInput" min="1" max="100" step="1">
+          <button class="btn small" id="saveGoalBtn">Save</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label>Next exam</label>
+        <div class="inline-field">
+          <input type="text" id="examNameInput" placeholder="e.g. Physics pre-board" maxlength="40">
+          <input type="date" id="examDateInput">
+          <button class="btn small" id="saveExamBtn">Save</button>
+        </div>
+      </div>
+      <button class="btn ghost small hidden" id="clearExamBtn">Remove exam</button>
+    </div>
+
+    <div class="card center" id="sampleCard">
+      <p>Want to try the app quickly?</p>
+      <button class="btn ghost" id="sampleBtn">Load sample data</button>
+    </div>
+  </section>
+
+  <section id="view-add" class="view">
+    <div class="card form-card">
+      <div class="card-head"><h2 id="formTitle">Add study session</h2></div>
+      <form id="sessionForm" novalidate>
+        <div class="field">
+          <label for="dateInput">Date</label>
+          <input type="date" id="dateInput" required>
+          <p class="error" id="err-date"></p>
+        </div>
+        <div class="field">
+          <label for="subjectInput">Subject</label>
+          <input type="text" id="subjectInput" list="subjectList" placeholder="e.g. Science" maxlength="40" required>
+          <datalist id="subjectList"></datalist>
+          <p class="error" id="err-subject"></p>
+        </div>
+        <div class="field">
+          <label for="topicInput">Topic <small>(optional)</small></label>
+          <input type="text" id="topicInput" placeholder="e.g. Light - reflection" maxlength="60">
+          <p class="error" id="err-topic"></p>
+        </div>
+        <div class="field">
+          <label for="minutesInput">Minutes studied</label>
+          <input type="number" id="minutesInput" min="1" max="1440" step="1" placeholder="e.g. 45" required>
+          <p class="error" id="err-minutes"></p>
+        </div>
+        <div class="field">
+          <label>Confidence (1 = low, 5 = high)</label>
+          <div class="stars" id="confidenceStars"></div>
+          <p class="error" id="err-confidence"></p>
+        </div>
+        <button type="submit" class="btn full" id="submitBtn">Add session</button>
+        <button type="button" class="btn ghost full hidden" id="cancelEditBtn">Cancel edit</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="view-history" class="view">
+    <div class="card filters-card">
+      <div class="filters">
+        <select id="filterSubject">
+          <option value="">All subjects</option>
+        </select>
+        <input type="date" id="filterFrom" title="From date">
+        <input type="date" id="filterTo" title="To date">
+        <input type="search" id="filterSearch" placeholder="Search subject or topic...">
+        <button class="btn ghost small" id="clearFiltersBtn">Clear</button>
+      </div>
+      <p class="stat-sub" id="historySummary"></p>
+    </div>
+    <div id="historyList"></div>
+    <p class="empty-note" id="historyEmpty">No sessions match. Add one from the Add tab.</p>
+  </section>
+
+  <section id="view-timer" class="view">
+    <div class="card timer-card">
+      <div class="card-head"><h2>Focus timer</h2></div>
+      <div class="field">
+        <label for="timerSubject">Subject</label>
+        <input type="text" id="timerSubject" list="subjectList" placeholder="e.g. Maths" maxlength="40">
+      </div>
+      <div class="chip-row" id="timerChips">
+        <button class="chip" data-min="15">15 min</button>
+        <button class="chip active" data-min="25">25 min</button>
+        <button class="chip" data-min="50">50 min</button>
+        <button class="chip" data-min="custom">Custom</button>
+      </div>
+      <div class="field hidden" id="customMinutesField">
+        <label for="customMinutes">Custom minutes</label>
+        <input type="number" id="customMinutes" min="1" max="240" step="1" value="40">
+      </div>
+      <div class="timer-display" id="timerDisplay">25:00</div>
+      <div class="timer-btns">
+        <button class="btn" id="timerStartBtn">Start</button>
+        <button class="btn ghost" id="timerResetBtn">Reset</button>
+      </div>
+      <p class="stat-sub center">When the timer ends, the session is ready to save in the Add tab.</p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottomnav">
+  <button class="nav-btn active" data-view="dashboard">🏠<span>Home</span></button>
+  <button class="nav-btn" data-view="add">➕<span>Add</span></button>
+  <button class="nav-btn" data-view="history">📋<span>History</span></button>
+  <button class="nav-btn" data-view="timer">⏱️<span>Timer</span></button>
+</nav>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
