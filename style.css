@@ -235,6 +235,7 @@ main {
 }
 
 .bar-track {
+  display: block;
   background: var(--accent-soft);
   border-radius: 999px;
   height: 18px;
@@ -242,6 +243,7 @@ main {
 }
 
 .bar-fill {
+  display: block;
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #6366f1, #8b5cf6);
